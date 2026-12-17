@@ -1,0 +1,2240 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="moderno">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="REEXT" />
+  <title>REEXT - Inspección de Extintores</title>
+
+  <link id="dynamic-favicon" rel="icon" type="image/png" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  <link id="dynamic-manifest" rel="manifest" />
+
+  <style>
+    :root, [data-theme="moderno"] {
+      --bg-app: #0b1120;
+      --bg-gradient: radial-gradient(circle at top right, rgba(239, 68, 68, 0.16), transparent 45%),
+                     radial-gradient(circle at bottom left, rgba(59, 130, 246, 0.16), transparent 45%),
+                     #0b1120;
+      --bg-card: rgba(30, 41, 59, 0.82);
+      --bg-input: rgba(15, 23, 42, 0.92);
+      --border-color: rgba(148, 163, 184, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-primary: #ef4444;
+      --accent-primary-glow: rgba(239, 68, 68, 0.35);
+      --accent-secondary: #3b82f6;
+      --accent-success: #10b981;
+      --accent-warning: #f59e0b;
+      --accent-danger: #ef4444;
+      --shadow-card: 0 8px 22px -6px rgba(0, 0, 0, 0.45);
+      --backdrop: blur(12px);
+    }
+
+    [data-theme="oscuro"] {
+      --bg-app: #09090b;
+      --bg-gradient: #09090b;
+      --bg-card: #141417;
+      --bg-input: #09090b;
+      --border-color: #27272a;
+      --text-main: #fafafa;
+      --text-muted: #a1a1aa;
+      --accent-primary: #dc2626;
+      --accent-primary-glow: rgba(220, 38, 38, 0.25);
+      --accent-secondary: #2563eb;
+      --accent-success: #16a34a;
+      --accent-warning: #d97706;
+      --accent-danger: #dc2626;
+      --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.6);
+      --backdrop: none;
+    }
+
+    [data-theme="claro"] {
+      --bg-app: #f1f5f9;
+      --bg-gradient: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-input: #f8fafc;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-primary: #dc2626;
+      --accent-primary-glow: rgba(220, 38, 38, 0.18);
+      --accent-secondary: #2563eb;
+      --accent-success: #059669;
+      --accent-warning: #d97706;
+      --accent-danger: #dc2626;
+      --shadow-card: 0 4px 14px -3px rgba(15, 23, 42, 0.08);
+      --backdrop: none;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.32;
+      padding-bottom: 36px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container { max-width: 640px; margin: 0 auto; padding: 10px; }
+
+    /* Cabecera + Botón Atrás debajo del logo a la izquierda */
+    .app-header {
+      background: var(--bg-card); backdrop-filter: var(--backdrop);
+      border: 1px solid var(--border-color); border-radius: 18px;
+      padding: 10px 12px; margin-bottom: 10px; box-shadow: var(--shadow-card);
+    }
+
+    .header-top-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 4px 10px var(--accent-primary-glow); flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 1.08rem; font-weight: 800; line-height: 1.1; }
+    .brand-text span { font-size: 0.7rem; color: var(--text-muted); }
+
+    .btn-menu-top {
+      background: var(--bg-input); color: var(--text-main);
+      border: 1px solid var(--border-color); padding: 6px 10px;
+      border-radius: 9px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+    }
+
+    .back-bar {
+      display: none; margin-top: 8px; padding-top: 7px;
+      border-top: 1px solid var(--border-color);
+    }
+    .back-bar.visible { display: flex; justify-content: flex-start; }
+
+    .btn-back-left {
+      background: var(--bg-input); color: var(--text-main);
+      border: 1px solid var(--border-color); padding: 5px 11px;
+      border-radius: 9px; font-size: 0.76rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+
+    /* Bento Menu */
+    .bento-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .bento-card {
+      background: var(--bg-card); backdrop-filter: var(--backdrop);
+      border: 1px solid var(--border-color); border-radius: 18px;
+      padding: 12px; display: flex; flex-direction: column; justify-content: space-between;
+      min-height: 104px; cursor: pointer; box-shadow: var(--shadow-card);
+      transition: transform 0.14s ease; position: relative; text-align: left;
+    }
+    .bento-card:active { transform: scale(0.97); }
+    .bento-card.featured {
+      grid-column: span 2; min-height: 88px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.22), rgba(30, 41, 59, 0.88));
+      border-color: rgba(239, 68, 68, 0.45); flex-direction: row; align-items: center; gap: 12px;
+    }
+    [data-theme="claro"] .bento-card.featured {
+      background: linear-gradient(135deg, #fee2e2, #ffffff); border-color: #fca5a5;
+    }
+
+    .bento-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 6px;
+    }
+    .bento-card.featured .bento-icon { width: 44px; height: 44px; margin-bottom: 0; border-radius: 12px; }
+
+    .icon-red { background: rgba(239, 68, 68, 0.18); color: #ef4444; }
+    .icon-blue { background: rgba(59, 130, 246, 0.18); color: #3b82f6; }
+    .icon-emerald { background: rgba(16, 185, 129, 0.18); color: #10b981; }
+    .icon-amber { background: rgba(245, 158, 11, 0.18); color: #f59e0b; }
+    .icon-purple { background: rgba(168, 85, 247, 0.18); color: #a855f7; }
+    .icon-cyan { background: rgba(6, 182, 212, 0.18); color: #06b6d4; }
+    .icon-slate { background: rgba(148, 163, 184, 0.18); color: var(--text-main); }
+
+    .bento-title { font-size: 0.9rem; font-weight: 700; color: var(--text-main); }
+    .bento-card.featured .bento-title { font-size: 1.02rem; }
+    .bento-desc { font-size: 0.7rem; color: var(--text-muted); }
+    .bento-badge {
+      position: absolute; top: 9px; right: 9px;
+      background: var(--bg-input); border: 1px solid var(--border-color);
+      font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+    }
+
+    .module-view { display: none; animation: fadeIn 0.16s ease; }
+    .module-view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--bg-card); backdrop-filter: var(--backdrop);
+      border: 1px solid var(--border-color); border-radius: 16px;
+      padding: 11px; margin-bottom: 10px; box-shadow: var(--shadow-card);
+    }
+
+    .section-title { font-size: 0.96rem; font-weight: 700; margin-bottom: 2px; }
+    .section-subtitle { font-size: 0.73rem; color: var(--text-muted); margin-bottom: 8px; }
+
+    .sub-heading {
+      font-size: 0.8rem; font-weight: 800; color: var(--accent-secondary);
+      border-bottom: 1px solid var(--accent-secondary); padding-bottom: 3px;
+      margin: 9px 0 6px;
+    }
+
+    /* Campos compactos reducidos para que quepan más */
+    .form-group { margin-bottom: 5px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+    label { display: block; font-size: 0.68rem; font-weight: 600; color: var(--text-muted); margin-bottom: 2px; }
+
+    input[type="text"], input[type="url"], input[type="number"], select, textarea {
+      width: 100%; background: var(--bg-input); color: var(--text-main);
+      border: 1px solid var(--border-color); border-radius: 8px;
+      padding: 5px 8px; font-size: 0.79rem; font-family: inherit; outline: none;
+      min-height: 30px;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent-primary); }
+
+    .dmy-grid { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 6px; }
+    .dmy-box { text-align: center; }
+    .dmy-box input { text-align: center; font-weight: 700; padding: 5px; }
+
+    .pin-box {
+      display: flex; align-items: center; gap: 7px;
+      background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 9px; padding: 6px 9px; margin: 6px 0; cursor: pointer;
+    }
+    .pin-box input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent-success); flex-shrink: 0; }
+    .pin-box span { font-size: 0.73rem; font-weight: 700; line-height: 1.15; }
+
+    .accordion-btn {
+      width: 100%; background: var(--bg-input); color: var(--text-main);
+      border: 1px solid var(--border-color); border-radius: 9px;
+      padding: 7px 10px; font-size: 0.77rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; margin-top: 6px;
+    }
+    .accordion-panel {
+      display: none; background: var(--bg-input);
+      border: 1px solid var(--border-color); border-top: none;
+      border-radius: 0 0 9px 9px; padding: 8px; margin-top: -2px; margin-bottom: 6px;
+    }
+    .accordion-panel.open { display: block; animation: fadeIn 0.15s ease; }
+
+    /* Cámara en vivo + preview */
+    .live-cam-box {
+      display: none; margin-top: 7px; border-radius: 10px;
+      overflow: hidden; border: 1px solid var(--border-color); background: #000;
+    }
+    .live-cam-box.open { display: block; }
+    .live-cam-box video { width: 100%; max-height: 220px; object-fit: cover; display: block; }
+    .live-cam-controls { display: flex; gap: 6px; padding: 6px; background: var(--bg-card); }
+
+    .photo-preview-wrap {
+      margin-top: 7px; display: none; border-radius: 9px;
+      overflow: hidden; border: 1px solid var(--border-color); background: #000;
+    }
+    .photo-preview-wrap.visible { display: block; }
+    .photo-preview-wrap img { width: 100%; max-height: 200px; object-fit: contain; display: block; }
+    .photo-caption {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 5px 8px; font-size: 0.7rem; color: var(--text-muted); background: var(--bg-card);
+    }
+
+    /* Botones */
+    .btn {
+      width: 100%; padding: 8px 11px; border-radius: 9px; border: none;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--accent-primary); color: #fff; box-shadow: 0 3px 10px var(--accent-primary-glow); }
+    .btn-secondary { background: var(--accent-secondary); color: #fff; }
+    .btn-success { background: var(--accent-success); color: #fff; }
+    .btn-warning { background: var(--accent-warning); color: #111827; }
+    .btn-outline { background: var(--bg-input); color: var(--text-main); border: 1px solid var(--border-color); }
+    .btn-sm { padding: 4px 7px; font-size: 0.72rem; border-radius: 7px; width: auto; min-height: 26px; }
+    .btn-icon { padding: 4px 7px; font-size: 0.78rem; border-radius: 7px; width: auto; min-height: 26px; }
+
+    .action-bar-top { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 8px; }
+
+    /* Lista desplegable para Historial y Consulta */
+    .list-row-card {
+      background: var(--bg-input); border: 1px solid var(--border-color);
+      border-left: 3.5px solid var(--accent-secondary); border-radius: 12px;
+      padding: 8px 10px; margin-bottom: 7px;
+    }
+    .list-row-top {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    }
+    .list-row-main { cursor: pointer; flex: 1; min-width: 0; }
+    .list-row-title { font-size: 0.84rem; font-weight: 800; }
+    .list-row-sub { font-size: 0.71rem; color: var(--text-muted); margin-top: 1px; }
+    .list-row-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .badge-op {
+      font-size: 0.66rem; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.16); color: #10b981;
+    }
+    .badge-noop {
+      font-size: 0.66rem; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: rgba(239, 68, 68, 0.16); color: #ef4444;
+    }
+
+    .row-dropdown-body {
+      display: none; margin-top: 8px; padding-top: 8px;
+      border-top: 1px dashed var(--border-color); font-size: 0.73rem;
+    }
+    .row-dropdown-body.open { display: block; animation: fadeIn 0.14s ease; }
+
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 8px; margin-bottom: 6px; color: var(--text-muted); }
+    .detail-grid strong { color: var(--text-main); }
+    .cond-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 6px; }
+    .cond-chip {
+      font-size: 0.66rem; padding: 2px 5px; border-radius: 6px;
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-main);
+    }
+
+    .photo-trigger-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 5px 8px; margin-top: 5px;
+    }
+
+    .mod-log-box {
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 8px; padding: 6px 8px; margin-top: 6px;
+    }
+    .mod-log-title { font-size: 0.7rem; font-weight: 700; color: var(--accent-warning); margin-bottom: 4px; }
+    .mod-log-item { font-size: 0.68rem; color: var(--text-muted); padding: 2px 0; border-bottom: 1px solid rgba(148,163,184,0.12); }
+    .mod-log-item:last-child { border-bottom: none; }
+    .mod-log-item strong { color: var(--text-main); }
+
+    /* Reporte con pestañas */
+    .tabs-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
+    .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+    .tab-btn {
+      background: var(--bg-input); color: var(--text-muted); border: 1px solid var(--border-color);
+      padding: 6px 5px; border-radius: 9px; font-size: 0.73rem; font-weight: 700; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--accent-primary); color: #fff; border-color: var(--accent-primary); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 10px; }
+    .kpi-box { background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 11px; padding: 8px 5px; text-align: center; }
+    .kpi-num { font-size: 1.15rem; font-weight: 800; }
+    .kpi-label { font-size: 0.67rem; color: var(--text-muted); }
+    .report-preview-box {
+      background: var(--bg-input); border: 1px solid var(--border-color); border-radius: 11px;
+      padding: 10px; font-family: monospace; font-size: 0.72rem; white-space: pre-wrap;
+      max-height: 240px; overflow-y: auto; margin-bottom: 9px;
+    }
+
+    /* Check List items */
+    .chk-row {
+      background: var(--bg-input); border: 1px solid var(--border-color);
+      border-radius: 11px; padding: 8px 10px; margin-bottom: 7px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .chk-row.done { border-left: 4px solid var(--accent-success); }
+    .chk-info { flex: 1; min-width: 0; }
+    .chk-title { font-size: 0.82rem; font-weight: 700; }
+    .chk-sub { font-size: 0.7rem; color: var(--text-muted); }
+    .chk-btns { display: flex; gap: 5px; flex-shrink: 0; }
+
+    /* Catálogos & Temas */
+    .catalog-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-input); border: 1px solid var(--border-color);
+      padding: 7px 9px; border-radius: 9px; margin-bottom: 5px; font-size: 0.8rem;
+    }
+
+    .theme-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .theme-option {
+      background: var(--bg-input); border: 2px solid var(--border-color); border-radius: 11px;
+      padding: 8px 5px; text-align: center; cursor: pointer; font-size: 0.76rem; font-weight: 700;
+    }
+    .theme-option.active { border-color: var(--accent-primary); background: rgba(239, 68, 68, 0.12); }
+    .theme-dot { width: 18px; height: 18px; border-radius: 50%; margin: 0 auto 4px; border: 2px solid rgba(255,255,255,0.3); }
+
+    /* Modales Flotantes (Serial Duplicado & Visor de Foto) */
+    .modal-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.75); backdrop-filter: blur(4px);
+      z-index: 10000; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeIn 0.15s ease; }
+
+    .modal-card {
+      width: 100%; max-width: 440px;
+      background: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: 16px; padding: 14px; box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    }
+
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid var(--border-color);
+    }
+    .modal-title { font-size: 0.94rem; font-weight: 800; }
+    .modal-close-btn {
+      background: var(--bg-input); color: var(--text-main);
+      border: 1px solid var(--border-color); border-radius: 8px;
+      width: 28px; height: 28px; font-weight: 800; cursor: pointer;
+    }
+
+    .dup-alert-banner {
+      background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5; border-radius: 10px; padding: 8px 10px;
+      font-size: 0.76rem; font-weight: 700; margin-bottom: 9px;
+    }
+    [data-theme="claro"] .dup-alert-banner { color: #b91c1c; }
+
+    .dup-info-box {
+      background: var(--bg-input); border: 1px solid var(--border-color);
+      border-radius: 10px; padding: 9px; font-size: 0.76rem;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px 8px;
+    }
+    .dup-info-box span { color: var(--text-muted); }
+    .dup-info-box strong { color: var(--text-main); }
+
+    .float-photo-wrap {
+      background: #000; border-radius: 11px; overflow: hidden;
+      border: 1px solid var(--border-color); text-align: center;
+    }
+    .float-photo-wrap img {
+      width: 100%; max-height: 62vh; object-fit: contain; display: block; margin: 0 auto;
+    }
+    .float-photo-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 9px; gap: 8px;
+    }
+
+    .sync-box {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 12px; padding: 10px; margin-bottom: 10px;
+    }
+    .sync-box-title {
+      font-size: 0.8rem; font-weight: 800; color: var(--accent-secondary);
+      margin-bottom: 6px;
+    }
+
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: #1e293b; color: #fff; padding: 8px 16px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600; z-index: 10002; transition: transform 0.22s ease;
+      max-width: 90vw; text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .empty-state { text-align: center; padding: 18px 10px; color: var(--text-muted); font-size: 0.78rem; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header class="app-header">
+      <div class="header-top-row">
+        <div class="brand-group" onclick="navigateTo('menu')">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2v4" /><path d="M9 3h6" /><path d="M15 4l3-1" />
+              <rect x="7" y="6" width="10" height="15" rx="4" fill="rgba(255,255,255,0.15)" />
+              <path d="M7 12h10" /><circle cx="12" cy="9" r="1" fill="#fff" />
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1>REEXT</h1>
+            <span id="header-subtitle">Menú Principal</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-top-menu" class="btn-menu-top" style="display:none;" onclick="navigateTo('menu')">Menú</button>
+      </div>
+
+      <div id="back-bar" class="back-bar">
+        <button type="button" class="btn-back-left" onclick="goBack()">← Atrás</button>
+      </div>
+    </header>
+
+    <!-- MENÚ PRINCIPAL BENTO GRID -->
+    <main id="view-menu" class="module-view active">
+      <div class="bento-grid">
+        <button class="bento-card featured" onclick="openRegistroNuevo()">
+          <div class="bento-icon icon-red">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="bento-title">Registro de Extintor</div>
+            <div class="bento-desc">Inspección, condición, prueba hidrostática y foto</div>
+          </div>
+        </button>
+
+        <button class="bento-card" onclick="navigateTo('consulta')">
+          <div class="bento-icon icon-blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+          </div>
+          <div>
+            <div class="bento-title">Consulta</div>
+            <div class="bento-desc">Serial o ubicación, fotos y cambios</div>
+          </div>
+        </button>
+
+        <button class="bento-card" onclick="navigateTo('historial')">
+          <span class="bento-badge" id="badge-total-ext">0</span>
+          <div class="bento-icon icon-emerald">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/>
+              <rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/>
+            </svg>
+          </div>
+          <div>
+            <div class="bento-title">Historial</div>
+            <div class="bento-desc">Registro de Extintores</div>
+          </div>
+        </button>
+
+        <button class="bento-card" onclick="navigateTo('reporte')">
+          <div class="bento-icon icon-amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+          </div>
+          <div>
+            <div class="bento-title">Reporte</div>
+            <div class="bento-desc">Acumulado y resúmenes</div>
+          </div>
+        </button>
+
+        <button class="bento-card" onclick="navigateTo('checklist')">
+          <span class="bento-badge" id="badge-chk-done">0/0</span>
+          <div class="bento-icon icon-cyan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+            </svg>
+          </div>
+          <div>
+            <div class="bento-title">Check List</div>
+            <div class="bento-desc">Base antigua → nuevos registros</div>
+          </div>
+        </button>
+
+        <button class="bento-card" onclick="navigateTo('catalogos')">
+          <div class="bento-icon icon-purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+              <polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
+            </svg>
+          </div>
+          <div>
+            <div class="bento-title">Catálogos</div>
+            <div class="bento-desc">Ubicación, agente y capacidad</div>
+          </div>
+        </button>
+
+        <button class="bento-card" onclick="navigateTo('config')">
+          <div class="bento-icon icon-slate">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="bento-title">Configuración y Respaldo</div>
+            <div class="bento-desc">Drive, correo, temas y respaldo</div>
+          </div>
+        </button>
+      </div>
+    </main>
+
+    <!-- MÓDULO 1: REGISTRO DE EXTINTOR -->
+    <section id="view-registro" class="module-view">
+      <div class="card">
+        <div class="action-bar-top">
+          <button type="button" class="btn btn-success" onclick="guardarYContinuar()">→ Siguiente</button>
+          <button type="button" class="btn btn-warning" onclick="limpiarFormulario()">🧹 Limpiar</button>
+        </div>
+
+        <h2 class="section-title" id="form-registro-title">Registro de Extintor</h2>
+        <p class="section-subtitle">Serial único obligatorio. No se permiten seriales repetidos.</p>
+
+        <form id="form-extintor" onsubmit="guardarExtintor(event)">
+          <input type="hidden" id="edit-id" value="" />
+          <input type="hidden" id="edit-checklist-idx" value="-1" />
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="inp-num">N° Extintor:</label>
+              <input type="text" id="inp-num" placeholder="001" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-serial">Serial (Único):</label>
+              <input type="text" id="inp-serial" placeholder="Serial único" required style="text-transform: uppercase;" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="inp-ubicacion">Ubicación:</label>
+              <select id="inp-ubicacion" required></select>
+            </div>
+            <div class="form-group">
+              <label for="inp-detalle-ubic">Detalle ubicación:</label>
+              <input type="text" id="inp-detalle-ubic" placeholder="Ej. Panel principal" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="inp-agente">Agente Extintor:</label>
+              <select id="inp-agente" required></select>
+            </div>
+            <div class="form-group">
+              <label for="inp-capacidad">Capacidad:</label>
+              <select id="inp-capacidad" required></select>
+            </div>
+          </div>
+
+          <label class="pin-box" for="chk-fijar-datos">
+            <input type="checkbox" id="chk-fijar-datos" onchange="toggleFijarDatos()" />
+            <span>Fijar Ubicación, Agente y Capacidad para el siguiente registro</span>
+          </label>
+
+          <div class="sub-heading">Condicion del Extintor</div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="cond-operativo">Operativo:</label>
+              <select id="cond-operativo">
+                <option value="Si">Si</option>
+                <option value="No">No</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cond-percutado">Percutado:</label>
+              <select id="cond-percutado">
+                <option value="No">No</option>
+                <option value="Si">Si</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cond-mantenimiento">Req. Mant.:</label>
+              <select id="cond-mantenimiento">
+                <option value="No">No</option>
+                <option value="Si">Si</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="cond-pintura">Pintura:</label>
+              <select id="cond-pintura">
+                <option value="Bien">Bien</option>
+                <option value="Regular">Regular</option>
+                <option value="Mal">Mal</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cond-valvulas">Válvulas:</label>
+              <select id="cond-valvulas">
+                <option value="Bien">Bien</option>
+                <option value="Regular">Regular</option>
+                <option value="Mal">Mal</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cond-leyenda">Leyenda:</label>
+              <select id="cond-leyenda">
+                <option value="Bien">Bien</option>
+                <option value="Regular">Regular</option>
+                <option value="Mal">Mal</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-3">
+            <div class="form-group">
+              <label for="cond-contenedor">Contenedor:</label>
+              <select id="cond-contenedor">
+                <option value="Bien">Bien</option>
+                <option value="Regular">Regular</option>
+                <option value="Mal">Mal</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cond-manija">Manija:</label>
+              <select id="cond-manija">
+                <option value="Bien">Bien</option>
+                <option value="Regular">Regular</option>
+                <option value="Mal">Mal</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="cond-mangueras">Mangueras:</label>
+              <select id="cond-mangueras">
+                <option value="Bien">Bien</option>
+                <option value="Regular">Regular</option>
+                <option value="Mal">Mal</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="cond-ruedas">Ruedas:</label>
+              <select id="cond-ruedas">
+                <option value="Bien">Bien</option>
+                <option value="Regular">Regular</option>
+                <option value="Mal">Mal</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="inp-obs">Observación:</label>
+              <input type="text" id="inp-obs" placeholder="Breve nota..." />
+            </div>
+          </div>
+
+          <!-- DESPLEGABLE PRUEBA HIDROSTÁTICA (DÍA / MES / AÑO) -->
+          <button type="button" class="accordion-btn" onclick="toggleAccordion('panel-hidro', 'chev-hidro')">
+            <span>Fecha Prueba Hidrostática (Día / Mes / Año)</span>
+            <span id="chev-hidro">▼</span>
+          </button>
+          <div id="panel-hidro" class="accordion-panel">
+            <div class="dmy-grid">
+              <div class="dmy-box">
+                <label for="hidro-dia">Día</label>
+                <input type="number" id="hidro-dia" min="1" max="31" placeholder="DD" />
+              </div>
+              <div class="dmy-box">
+                <label for="hidro-mes">Mes</label>
+                <input type="number" id="hidro-mes" min="1" max="12" placeholder="MM" />
+              </div>
+              <div class="dmy-box">
+                <label for="hidro-anio">Año</label>
+                <input type="number" id="hidro-anio" min="1990" max="2099" placeholder="AAAA" />
+              </div>
+            </div>
+          </div>
+
+          <!-- DESPLEGABLE FOTO POR SERIAL -->
+          <button type="button" class="accordion-btn" onclick="toggleAccordion('panel-foto', 'chev-foto')">
+            <span>📷 Foto del Extintor (Guardada con Serial)</span>
+            <span id="chev-foto">▼</span>
+          </button>
+          <div id="panel-foto" class="accordion-panel">
+            <input type="file" id="inp-camera" accept="image/*" capture="environment" style="display:none;" onchange="procesarFotoArchivo(event)" />
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button type="button" class="btn btn-secondary" onclick="iniciarCamaraDirecta()">📷 Tirar Foto</button>
+              <button type="button" class="btn btn-outline" onclick="seleccionarGaleria()">🖼️ Galería</button>
+            </div>
+
+            <div id="live-cam-box" class="live-cam-box">
+              <video id="live-cam-video" autoplay playsinline></video>
+              <div class="live-cam-controls">
+                <button type="button" class="btn btn-success btn-sm" style="flex:1;" onclick="capturarFotoCamara()">Capturar</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="cerrarCamaraDirecta()">Cerrar</button>
+              </div>
+            </div>
+
+            <div id="photo-preview-wrap" class="photo-preview-wrap">
+              <img id="photo-preview-img" alt="Vista previa" />
+              <div class="photo-caption">
+                <span id="photo-serial-label">Serial: -</span>
+                <button type="button" class="btn btn-outline btn-sm" style="color:var(--accent-danger);" onclick="quitarFoto()">Quitar</button>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:9px;" id="btn-submit-ext">Guardar Registro</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- MÓDULO 2: CONSULTA -->
+    <section id="view-consulta" class="module-view">
+      <div class="card">
+        <h2 class="section-title">Consulta de Extintores</h2>
+        <p class="section-subtitle">Ingresa el Serial o selecciona una Ubicación para ver resultados.</p>
+
+        <div class="form-row">
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="search-serial">Buscar por Serial</label>
+            <input type="text" id="search-serial" placeholder="Ej. 1234" oninput="renderConsulta()" />
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label for="flt-ubicacion">Ubicación</label>
+            <select id="flt-ubicacion" onchange="renderConsulta()"></select>
+          </div>
+        </div>
+      </div>
+
+      <div id="consulta-results"></div>
+    </section>
+
+    <!-- MÓDULO 3: HISTORIAL -->
+    <section id="view-historial" class="module-view">
+      <div class="card" style="padding-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <div>
+            <h2 class="section-title">Historial de Registros</h2>
+            <p class="section-subtitle" style="margin-bottom:0;">Apartado: <strong>Registro de Extintores</strong></p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openRegistroNuevo()">+ Nuevo</button>
+        </div>
+      </div>
+      <div id="historial-list"></div>
+    </section>
+
+    <!-- MÓDULO 4: REPORTE ACUMULADO CON PESTAÑAS -->
+    <section id="view-reporte" class="module-view">
+      <div class="card">
+        <h2 class="section-title">Reporte Acumulado</h2>
+        <p class="section-subtitle">Alterna entre el reporte general y el resumen agrupado.</p>
+
+        <div class="tabs-2">
+          <button type="button" class="tab-btn active" id="rtab-general" onclick="switchReportTab('general')">Reporte Actual</button>
+          <button type="button" class="tab-btn" id="rtab-agrupado" onclick="switchReportTab('agrupado')">Resumen por Grupo</button>
+        </div>
+
+        <div id="report-group-selector" style="display:none;">
+          <div class="tabs-3">
+            <button type="button" class="tab-btn active" id="gtab-ubicacion" onclick="switchGroupBy('ubicacion')">Ubicación</button>
+            <button type="button" class="tab-btn" id="gtab-agente" onclick="switchGroupBy('agente')">Agente</button>
+            <button type="button" class="tab-btn" id="gtab-capacidad" onclick="switchGroupBy('capacidad')">Capacidad</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-num" id="kpi-total">0</div><div class="kpi-label">Total</div></div>
+          <div class="kpi-box"><div class="kpi-num" id="kpi-op" style="color:var(--accent-success);">0</div><div class="kpi-label">Operativos</div></div>
+          <div class="kpi-box"><div class="kpi-num" id="kpi-noop" style="color:var(--accent-danger);">0</div><div class="kpi-label">No Op. / Mant.</div></div>
+        </div>
+
+        <div class="report-preview-box" id="report-preview-text"></div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+          <button class="btn btn-secondary" onclick="copiarReporte()">Copiar Texto</button>
+          <button class="btn btn-success" onclick="compartirWhatsApp()">WhatsApp</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 5: CHECK LIST (BASE ANTIGUA -> NUEVOS REGISTROS) -->
+    <section id="view-checklist" class="module-view">
+      <div class="card">
+        <h2 class="section-title">Check List de Base Antigua</h2>
+        <p class="section-subtitle">Carga un archivo (.JSON o .CSV), marca Listo o Editar y súbelos como nuevos registros.</p>
+
+        <div class="form-group">
+          <label for="chk-file-input">Cargar Archivo de Base de Datos Antigua (.JSON / .CSV)</label>
+          <input type="file" id="chk-file-input" accept=".json,.csv" onchange="cargarArchivoCheckList(event)" style="padding:5px;" />
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:8px 0;">
+          <span id="chk-summary-label" style="font-size:0.75rem; font-weight:700; color:var(--text-muted);">Verificados: 0 de 0</span>
+          <button type="button" class="btn btn-outline btn-sm" style="color:var(--accent-danger);" onclick="limpiarCheckList()">Limpiar Lista</button>
+        </div>
+
+        <div id="checklist-items-container"></div>
+
+        <button type="button" class="btn btn-success" style="margin-top:10px;" onclick="cargarVerificadosComoNuevos()">
+          ✓ Cargar en la app como nuevo registro
+        </button>
+      </div>
+    </section>
+
+    <!-- MÓDULO 6: CATÁLOGOS -->
+    <section id="view-catalogos" class="module-view">
+      <div class="card">
+        <h2 class="section-title">Crear y Modificar Catálogos</h2>
+        <p class="section-subtitle">Ubicaciones, agentes extintores y capacidades.</p>
+
+        <div class="tabs-3">
+          <button class="tab-btn active" id="tab-ubicaciones" onclick="switchCatalogTab('ubicaciones')">Ubicaciones</button>
+          <button class="tab-btn" id="tab-agentes" onclick="switchCatalogTab('agentes')">Agentes</button>
+          <button class="tab-btn" id="tab-capacidades" onclick="switchCatalogTab('capacidades')">Capacidad</button>
+        </div>
+
+        <form onsubmit="guardarItemCatalogo(event)" style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="hidden" id="cat-edit-index" value="-1" />
+          <input type="text" id="cat-input-valor" placeholder="Nuevo elemento..." required />
+          <button type="submit" class="btn btn-primary" id="cat-btn-save" style="width:auto; padding:0 12px;">Agregar</button>
+        </form>
+
+        <div id="catalog-list"></div>
+      </div>
+    </section>
+
+    <!-- MÓDULO 7: CONFIGURACIÓN Y RESPALDO -->
+    <section id="view-config" class="module-view">
+      <div class="card">
+        <h2 class="section-title">Temas Visuales</h2>
+        <p class="section-subtitle">Oscuro, Claro y Moderno.</p>
+        <div class="theme-selector">
+          <div class="theme-option" id="theme-opt-oscuro" onclick="setTheme('oscuro')">
+            <div class="theme-dot" style="background:#09090b;"></div>Oscuro
+          </div>
+          <div class="theme-option" id="theme-opt-claro" onclick="setTheme('claro')">
+            <div class="theme-dot" style="background:#f1f5f9; border-color:#94a3b8;"></div>Claro
+          </div>
+          <div class="theme-option" id="theme-opt-moderno" onclick="setTheme('moderno')">
+            <div class="theme-dot" style="background:linear-gradient(135deg,#0f172a,#ef4444);"></div>Moderno
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">Respaldo, Google Drive y Exportación</h2>
+        <p class="section-subtitle">Sincroniza con Google Drive / correo o descarga archivos locales con nombre editable.</p>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="backup-base-name">Nombre base (Mes y Año - editable):</label>
+            <input type="text" id="backup-base-name" oninput="saveConfigPrefs()" />
+          </div>
+          <div class="form-group">
+            <label for="backup-person-name">Nombre de la persona:</label>
+            <input type="text" id="backup-person-name" placeholder="Ej. Jesús García" oninput="saveConfigPrefs()" />
+          </div>
+        </div>
+
+        <div class="sync-box">
+          <div class="sync-box-title">☁️ Conexión Google Drive y Correo Corporativo</div>
+          <div class="form-row" style="margin-bottom:6px;">
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="backup-company-name">Empresa:</label>
+              <input type="text" id="backup-company-name" placeholder="S.L García | Seguridad Laboral" oninput="saveConfigPrefs()" />
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label for="apps-script-url">URL Web App (/exec):</label>
+              <input type="url" id="apps-script-url" placeholder="https://script.google.com/macros/s/.../exec" oninput="saveConfigPrefs()" />
+            </div>
+          </div>
+          <button type="button" id="btn-sync-drive" class="btn btn-secondary" onclick="sincronizarConDrive()">
+            ☁️ Enviar a Google Drive y Correo
+          </button>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <button class="btn btn-primary" onclick="descargarRespaldoJSON()">Descargar Respaldo (.JSON)</button>
+          <button class="btn btn-success" onclick="descargarCSV()">Descargar Tabla Excel (.CSV)</button>
+          <label for="file-import" style="margin-top:4px;">Restaurar desde Respaldo (.JSON)</label>
+          <input type="file" id="file-import" accept=".json" onchange="cargarRespaldoJSON(event)" style="padding:5px;" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- VENTANA FLOTANTE: SERIAL DUPLICADO -->
+  <div id="modal-duplicado" class="modal-backdrop" onclick="cerrarModalSiFondo(event, 'modal-duplicado')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" style="color:var(--accent-danger);">⚠️ Serial Duplicado</span>
+        <button type="button" class="modal-close-btn" onclick="cerrarModal('modal-duplicado')">✕</button>
+      </div>
+      <div class="dup-alert-banner">
+        El serial ingresado ya está registrado en la base de datos. No se permiten seriales repetidos.
+      </div>
+      <div id="dup-extintor-details" class="dup-info-box"></div>
+      <button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="cerrarModal('modal-duplicado')">Entendido</button>
+    </div>
+  </div>
+
+  <!-- VENTANA FLOTANTE: VISOR DE FOTO + DESCARGA -->
+  <div id="modal-foto" class="modal-backdrop" onclick="cerrarModalSiFondo(event, 'modal-foto')">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-foto-title">📷 Foto del Extintor</span>
+        <button type="button" class="modal-close-btn" onclick="cerrarModal('modal-foto')">✕</button>
+      </div>
+      <div class="float-photo-wrap">
+        <img id="modal-foto-img" alt="Fotografía de extintor" />
+      </div>
+      <div class="float-photo-footer">
+        <span id="modal-foto-meta" style="font-size:0.72rem; color:var(--text-muted);">Serial: -</span>
+        <button type="button" class="btn btn-success btn-sm" onclick="descargarFotoModal()" title="Descargar imagen">⬇️ Descargar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const APPS_SCRIPT_EXEC_URL = 'https://script.google.com/macros/s/TU_DEPLOYMENT_ID/exec';
+
+    function initAppIcon() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 512, 512);
+      grad.addColorStop(0, '#ef4444'); grad.addColorStop(1, '#7f1d1d');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.roundRect(0, 0, 512, 512, 110); ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.roundRect(186, 155, 140, 235, 55); ctx.fill();
+      ctx.fillStyle = '#991b1b'; ctx.fillRect(186, 245, 140, 28);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(236, 115, 40, 45); ctx.fillRect(205, 105, 105, 22);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(275, 135); ctx.quadraticCurveTo(375, 135, 375, 260); ctx.stroke();
+
+      ctx.fillStyle = '#ffffff'; ctx.font = '900 54px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('REEXT', 256, 455);
+
+      const iconUrl = canvas.toDataURL('image/png');
+      document.getElementById('dynamic-favicon').href = iconUrl;
+      document.getElementById('dynamic-apple-icon').href = iconUrl;
+
+      const manifest = {
+        name: "REEXT - Inspección de Extintores",
+        short_name: "REEXT",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#0b1120",
+        theme_color: "#ef4444",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
+      };
+      document.getElementById('dynamic-manifest').href = URL.createObjectURL(
+        new Blob([JSON.stringify(manifest)], { type: 'application/json' })
+      );
+    }
+
+    const STORAGE_KEY_EXT = 'reext_extintores_v6';
+    const STORAGE_KEY_CAT = 'reext_catalogos_v6';
+    const STORAGE_KEY_THEME = 'reext_theme_v6';
+    const STORAGE_KEY_PIN = 'reext_pinned_v6';
+    const STORAGE_KEY_CHK = 'reext_checklist_v6';
+    const STORAGE_KEY_CFG = 'reext_config_v6';
+
+    const DEFAULT_CATALOGOS = {
+      ubicaciones: ['Sala de Máquinas', 'Almacén Principal', 'Oficinas', 'Subestación Eléctrica', 'Pasillo Central'],
+      agentes: ['PQS (Polvo Químico Seco)', 'CO2', 'Agua a Presión', 'Espuma AFFF', 'Agente Limpio'],
+      capacidades: ['5 lbs', '10 lbs', '20 lbs', '30 lbs', '50 lbs', '150 lbs']
+    };
+
+    const MESES_ES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+    function getDefaultMonthYear() {
+      const now = new Date();
+      return `${MESES_ES[now.getMonth()]}_${now.getFullYear()}`;
+    }
+
+    let extintores = JSON.parse(localStorage.getItem(STORAGE_KEY_EXT)) || [];
+    let catalogos = JSON.parse(localStorage.getItem(STORAGE_KEY_CAT)) || JSON.parse(JSON.stringify(DEFAULT_CATALOGOS));
+    let pinnedData = JSON.parse(localStorage.getItem(STORAGE_KEY_PIN)) || { active: false, ubicacion: '', agente: '', capacidad: '' };
+    let checklistItems = JSON.parse(localStorage.getItem(STORAGE_KEY_CHK)) || [];
+    let configPrefs = JSON.parse(localStorage.getItem(STORAGE_KEY_CFG)) || {
+      baseName: getDefaultMonthYear(),
+      personName: '',
+      companyName: 'S.L García | Seguridad Laboral',
+      execUrl: APPS_SCRIPT_EXEC_URL
+    };
+
+    let navHistory = ['menu'];
+    let currentCatalogTab = 'ubicaciones';
+    let currentReportTab = 'general';
+    let currentGroupBy = 'ubicacion';
+    let currentPhotoDataUrl = '';
+    let mediaStream = null;
+    let activeModalPhotoData = { url: '', serial: '' };
+
+    function saveAllData() {
+      localStorage.setItem(STORAGE_KEY_EXT, JSON.stringify(extintores));
+      localStorage.setItem(STORAGE_KEY_CAT, JSON.stringify(catalogos));
+      localStorage.setItem(STORAGE_KEY_PIN, JSON.stringify(pinnedData));
+      localStorage.setItem(STORAGE_KEY_CHK, JSON.stringify(checklistItems));
+      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(configPrefs));
+      updateCounters();
+    }
+
+    function saveConfigPrefs() {
+      configPrefs.baseName = document.getElementById('backup-base-name').value;
+      configPrefs.personName = document.getElementById('backup-person-name').value;
+      configPrefs.companyName = document.getElementById('backup-company-name').value;
+      configPrefs.execUrl = document.getElementById('apps-script-url').value.trim();
+      localStorage.setItem(STORAGE_KEY_CFG, JSON.stringify(configPrefs));
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    /* MODALES FLOTANTES */
+    function abrirModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+
+    function cerrarModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function cerrarModalSiFondo(ev, id) {
+      if (ev.target.id === id) cerrarModal(id);
+    }
+
+    function mostrarModalSerialDuplicado(existente) {
+      const c = existente.condicion || {};
+      const box = document.getElementById('dup-extintor-details');
+      box.innerHTML = `
+        <div><span>N° Extintor:</span><br><strong>${escapeHTML(existente.num || '-')}</strong></div>
+        <div><span>Serial:</span><br><strong style="color:var(--accent-danger);">${escapeHTML(existente.serial)}</strong></div>
+        <div><span>Ubicación:</span><br><strong>${escapeHTML(existente.ubicacion || '-')}</strong></div>
+        <div><span>Agente / Cap.:</span><br><strong>${escapeHTML(existente.agente || '-')} (${escapeHTML(existente.capacidad || '-')})</strong></div>
+        <div><span>Operativo:</span><br><strong>${escapeHTML(c.operativo || 'Si')}</strong></div>
+        <div><span>Fecha Registro:</span><br><strong>${escapeHTML(existente.fechaRealizacion || '-')}</strong></div>
+        ${existente.detalleUbic ? `<div style="grid-column:span 2;"><span>Detalle Ubicación:</span> <strong>${escapeHTML(existente.detalleUbic)}</strong></div>` : ''}
+        ${existente.obs ? `<div style="grid-column:span 2;"><span>Observación:</span> <strong>${escapeHTML(existente.obs)}</strong></div>` : ''}
+      `;
+      abrirModal('modal-duplicado');
+    }
+
+    function abrirVisorFotoFlotante(id) {
+      const item = extintores.find(x => x.id === id);
+      if (!item || !item.foto) {
+        showToast('Este extintor no tiene foto guardada');
+        return;
+      }
+      activeModalPhotoData = { url: item.foto, serial: item.serial || 'EXTINTOR' };
+      document.getElementById('modal-foto-title').textContent = `📷 Extintor N° ${item.num || '-'} · ${item.serial}`;
+      document.getElementById('modal-foto-img').src = item.foto;
+      document.getElementById('modal-foto-meta').textContent = `Serial: ${item.serial} | ${item.ubicacion || ''}`;
+      abrirModal('modal-foto');
+    }
+
+    function descargarFotoModal() {
+      if (!activeModalPhotoData.url) return;
+      const cleanSerial = String(activeModalPhotoData.serial || 'EXTINTOR').replace(/[\\/:*?"<>|\s]+/g, '_');
+      const a = document.createElement('a');
+      a.href = activeModalPhotoData.url;
+      a.download = `${cleanSerial}.jpg`;
+      a.click();
+      showToast(`Descargando ${cleanSerial}.jpg`);
+    }
+
+    /* NAVEGACIÓN */
+    const VIEW_TITLES = {
+      menu: 'Menú Principal',
+      registro: 'Registro de Extintor',
+      consulta: 'Consulta',
+      historial: 'Historial de Registros',
+      reporte: 'Reporte Acumulado',
+      checklist: 'Check List',
+      catalogos: 'Catálogos',
+      config: 'Configuración y Respaldo'
+    };
+
+    function navigateTo(viewId, pushStack = true) {
+      cerrarCamaraDirecta();
+      if (pushStack && navHistory[navHistory.length - 1] !== viewId) {
+        navHistory.push(viewId);
+      }
+      if (viewId === 'menu') navHistory = ['menu'];
+
+      document.querySelectorAll('.module-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewId).classList.add('active');
+      document.getElementById('header-subtitle').textContent = VIEW_TITLES[viewId] || 'REEXT';
+
+      const isSubView = viewId !== 'menu';
+      document.getElementById('back-bar').classList.toggle('visible', isSubView);
+      document.getElementById('btn-top-menu').style.display = isSubView ? 'inline-block' : 'none';
+
+      if (viewId === 'registro') populateSelects();
+      if (viewId === 'consulta') { populateFilterSelects(); renderConsulta(); }
+      if (viewId === 'historial') renderHistorial();
+      if (viewId === 'reporte') renderReporte();
+      if (viewId === 'checklist') renderCheckList();
+      if (viewId === 'catalogos') renderCatalogos();
+      if (viewId === 'config') loadConfigInputs();
+      if (viewId === 'menu') updateCounters();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBack() {
+      if (navHistory.length > 1) {
+        navHistory.pop();
+        const prevView = navHistory[navHistory.length - 1] || 'menu';
+        navigateTo(prevView, false);
+      } else {
+        navigateTo('menu', false);
+      }
+    }
+
+    function setTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      localStorage.setItem(STORAGE_KEY_THEME, themeName);
+      document.querySelectorAll('.theme-option').forEach(el => el.classList.remove('active'));
+      const el = document.getElementById('theme-opt-' + themeName);
+      if (el) el.classList.add('active');
+    }
+
+    function toggleAccordion(panelId, chevId) {
+      const panel = document.getElementById(panelId);
+      const chev = document.getElementById(chevId);
+      panel.classList.toggle('open');
+      if (chev) chev.textContent = panel.classList.contains('open') ? '▲' : '▼';
+    }
+
+    function populateSelects() {
+      fillSelect('inp-ubicacion', catalogos.ubicaciones, '-- Seleccionar --');
+      fillSelect('inp-agente', catalogos.agentes, '-- Seleccionar --');
+      fillSelect('inp-capacidad', catalogos.capacidades, '-- Seleccionar --');
+
+      const chk = document.getElementById('chk-fijar-datos');
+      chk.checked = !!pinnedData.active;
+      if (pinnedData.active) {
+        if (pinnedData.ubicacion) document.getElementById('inp-ubicacion').value = pinnedData.ubicacion;
+        if (pinnedData.agente) document.getElementById('inp-agente').value = pinnedData.agente;
+        if (pinnedData.capacidad) document.getElementById('inp-capacidad').value = pinnedData.capacidad;
+      }
+    }
+
+    function fillSelect(id, items, placeholder = null, includeTodos = false) {
+      const sel = document.getElementById(id);
+      const prev = sel.value;
+      sel.innerHTML = '';
+      if (placeholder) {
+        const op = document.createElement('option');
+        op.value = '';
+        op.textContent = placeholder;
+        sel.appendChild(op);
+      }
+      if (includeTodos) {
+        const opAll = document.createElement('option');
+        opAll.value = '__TODOS__';
+        opAll.textContent = 'Todos';
+        sel.appendChild(opAll);
+      }
+      items.forEach(item => {
+        const op = document.createElement('option');
+        op.value = item;
+        op.textContent = item;
+        sel.appendChild(op);
+      });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function nextExtintorNum() {
+      return String(extintores.length + 1).padStart(3, '0');
+    }
+
+    function toggleFijarDatos() {
+      const checked = document.getElementById('chk-fijar-datos').checked;
+      pinnedData.active = checked;
+      if (checked) {
+        pinnedData.ubicacion = document.getElementById('inp-ubicacion').value;
+        pinnedData.agente = document.getElementById('inp-agente').value;
+        pinnedData.capacidad = document.getElementById('inp-capacidad').value;
+      }
+      saveAllData();
+      showToast(checked ? 'Datos fijados' : 'Datos desanclados');
+    }
+
+    function limpiarFormulario() {
+      document.getElementById('edit-id').value = '';
+      document.getElementById('edit-checklist-idx').value = '-1';
+      document.getElementById('inp-num').value = nextExtintorNum();
+      document.getElementById('inp-serial').value = '';
+      document.getElementById('inp-detalle-ubic').value = '';
+      document.getElementById('inp-obs').value = '';
+      document.getElementById('hidro-dia').value = '';
+      document.getElementById('hidro-mes').value = '';
+      document.getElementById('hidro-anio').value = '';
+
+      document.getElementById('cond-operativo').value = 'Si';
+      document.getElementById('cond-percutado').value = 'No';
+      document.getElementById('cond-mantenimiento').value = 'No';
+      document.getElementById('cond-pintura').value = 'Bien';
+      document.getElementById('cond-valvulas').value = 'Bien';
+      document.getElementById('cond-leyenda').value = 'Bien';
+      document.getElementById('cond-contenedor').value = 'Bien';
+      document.getElementById('cond-manija').value = 'Bien';
+      document.getElementById('cond-mangueras').value = 'Bien';
+      document.getElementById('cond-ruedas').value = 'Bien';
+
+      if (!document.getElementById('chk-fijar-datos').checked) {
+        document.getElementById('inp-ubicacion').value = '';
+        document.getElementById('inp-agente').value = '';
+        document.getElementById('inp-capacidad').value = '';
+      }
+      quitarFoto();
+      document.getElementById('form-registro-title').textContent = 'Registro de Extintor';
+      document.getElementById('btn-submit-ext').textContent = 'Guardar Registro';
+    }
+
+    function openRegistroNuevo() {
+      populateSelects();
+      limpiarFormulario();
+      navigateTo('registro');
+    }
+
+    function cargarDatosEnFormulario(e, isChecklistEdit = false, chkIndex = -1) {
+      populateSelects();
+      document.getElementById('edit-id').value = isChecklistEdit ? '' : (e.id || '');
+      document.getElementById('edit-checklist-idx').value = isChecklistEdit ? String(chkIndex) : '-1';
+      document.getElementById('inp-num').value = e.num || '';
+      document.getElementById('inp-serial').value = e.serial || '';
+
+      if (e.ubicacion && ![...document.getElementById('inp-ubicacion').options].some(o => o.value === e.ubicacion)) {
+        catalogos.ubicaciones.push(e.ubicacion);
+        fillSelect('inp-ubicacion', catalogos.ubicaciones, '-- Seleccionar --');
+      }
+      if (e.agente && ![...document.getElementById('inp-agente').options].some(o => o.value === e.agente)) {
+        catalogos.agentes.push(e.agente);
+        fillSelect('inp-agente', catalogos.agentes, '-- Seleccionar --');
+      }
+      if (e.capacidad && ![...document.getElementById('inp-capacidad').options].some(o => o.value === e.capacidad)) {
+        catalogos.capacidades.push(e.capacidad);
+        fillSelect('inp-capacidad', catalogos.capacidades, '-- Seleccionar --');
+      }
+
+      document.getElementById('inp-ubicacion').value = e.ubicacion || '';
+      document.getElementById('inp-detalle-ubic').value = e.detalleUbic || '';
+      document.getElementById('inp-agente').value = e.agente || '';
+      document.getElementById('inp-capacidad').value = e.capacidad || '';
+
+      const c = e.condicion || {};
+      document.getElementById('cond-operativo').value = c.operativo || 'Si';
+      document.getElementById('cond-percutado').value = c.percutado || 'No';
+      document.getElementById('cond-mantenimiento').value = c.mantenimiento || 'No';
+      document.getElementById('cond-pintura').value = c.pintura || 'Bien';
+      document.getElementById('cond-valvulas').value = c.valvulas || 'Bien';
+      document.getElementById('cond-leyenda').value = c.leyenda || 'Bien';
+      document.getElementById('cond-contenedor').value = c.contenedor || 'Bien';
+      document.getElementById('cond-manija').value = c.manija || 'Bien';
+      document.getElementById('cond-mangueras').value = c.mangueras || 'Bien';
+      document.getElementById('cond-ruedas').value = c.ruedas || 'Bien';
+
+      document.getElementById('hidro-dia').value = e.hidroDMA?.dia || '';
+      document.getElementById('hidro-mes').value = e.hidroDMA?.mes || '';
+      document.getElementById('hidro-anio').value = e.hidroDMA?.anio || '';
+      document.getElementById('inp-obs').value = e.obs || '';
+
+      if (e.foto) {
+        currentPhotoDataUrl = e.foto;
+        mostrarPreviewFoto(e.foto, e.serial);
+      } else {
+        quitarFoto();
+      }
+
+      document.getElementById('form-registro-title').textContent = isChecklistEdit ? 'Editar Ítem de Check List' : 'Modificar Extintor';
+      document.getElementById('btn-submit-ext').textContent = isChecklistEdit ? 'Guardar en Check List (Listo)' : 'Actualizar Registro';
+      navigateTo('registro');
+    }
+
+    function editarExtintor(id) {
+      const e = extintores.find(x => x.id === id);
+      if (!e) return;
+      cargarDatosEnFormulario(e, false, -1);
+    }
+
+    /* CÁMARA DIRECTA + GALERÍA POR SERIAL */
+    function validarSerialParaFoto() {
+      const serialVal = document.getElementById('inp-serial').value.trim();
+      if (!serialVal) {
+        showToast('Ingresa el Serial antes de tomar o elegir la foto');
+        document.getElementById('inp-serial').focus();
+        return null;
+      }
+      return serialVal.toUpperCase();
+    }
+
+    function seleccionarGaleria() {
+      if (!validarSerialParaFoto()) return;
+      document.getElementById('inp-camera').click();
+    }
+
+    async function iniciarCamaraDirecta() {
+      const serial = validarSerialParaFoto();
+      if (!serial) return;
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById('inp-camera').click();
+        return;
+      }
+
+      try {
+        cerrarCamaraDirecta();
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } },
+          audio: false
+        });
+        const video = document.getElementById('live-cam-video');
+        video.srcObject = mediaStream;
+        document.getElementById('live-cam-box').classList.add('open');
+      } catch {
+        document.getElementById('inp-camera').click();
+      }
+    }
+
+    function capturarFotoCamara() {
+      const video = document.getElementById('live-cam-video');
+      const serial = validarSerialParaFoto() || 'SIN-SERIAL';
+      if (!video.videoWidth) return;
+
+      const maxW = 850;
+      const scale = video.videoWidth > maxW ? maxW / video.videoWidth : 1;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth * scale;
+      canvas.height = video.videoHeight * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+      estamparSerialEnCanvas(ctx, canvas.width, canvas.height, serial);
+      currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+      mostrarPreviewFoto(currentPhotoDataUrl, serial);
+      cerrarCamaraDirecta();
+      showToast(`Foto capturada con serial ${serial}`);
+    }
+
+    function cerrarCamaraDirecta() {
+      if (mediaStream) {
+        mediaStream.getTracks().forEach(t => t.stop());
+        mediaStream = null;
+      }
+      const vid = document.getElementById('live-cam-video');
+      if (vid) vid.srcObject = null;
+      const box = document.getElementById('live-cam-box');
+      if (box) box.classList.remove('open');
+    }
+
+    function procesarFotoArchivo(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const serial = validarSerialParaFoto() || 'SIN-SERIAL';
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const maxW = 850;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          estamparSerialEnCanvas(ctx, canvas.width, canvas.height, serial);
+          currentPhotoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          mostrarPreviewFoto(currentPhotoDataUrl, serial);
+          showToast(`Foto guardada con serial ${serial}`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function estamparSerialEnCanvas(ctx, w, h, serial) {
+      ctx.font = 'bold 15px sans-serif';
+      const label = 'SERIAL: ' + serial;
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = 'rgba(0,0,0,0.68)';
+      ctx.fillRect(10, h - 32, tw + 20, 24);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(label, 20, h - 14);
+    }
+
+    function mostrarPreviewFoto(url, serial) {
+      document.getElementById('photo-preview-img').src = url;
+      document.getElementById('photo-serial-label').textContent = `Serial: ${serial || '-'}`;
+      document.getElementById('photo-preview-wrap').classList.add('visible');
+    }
+
+    function quitarFoto() {
+      currentPhotoDataUrl = '';
+      document.getElementById('photo-preview-img').src = '';
+      document.getElementById('photo-preview-wrap').classList.remove('visible');
+    }
+
+    /* VALIDACIÓN ESTRICTA DE SERIAL ÚNICO */
+    function buscarSerialDuplicado(serialRaw, ignoreId = '') {
+      const target = String(serialRaw || '').trim().toUpperCase();
+      if (!target) return null;
+      return extintores.find(x => x.id !== ignoreId && String(x.serial || '').trim().toUpperCase() === target) || null;
+    }
+
+    /* GUARDAR + BITÁCORA DE MODIFICACIONES */
+    let irASiguienteTrasGuardar = false;
+    function guardarYContinuar() {
+      irASiguienteTrasGuardar = true;
+      document.getElementById('form-extintor').requestSubmit();
+    }
+
+    function ahoraTexto() {
+      const now = new Date();
+      return `${String(now.getDate()).padStart(2,'0')}/${String(now.getMonth()+1).padStart(2,'0')}/${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function construirObjetoFormulario(existingItem = null) {
+      const num = document.getElementById('inp-num').value.trim();
+      const serial = document.getElementById('inp-serial').value.trim().toUpperCase();
+      const ubicacion = document.getElementById('inp-ubicacion').value;
+      const detalleUbic = document.getElementById('inp-detalle-ubic').value.trim();
+      const agente = document.getElementById('inp-agente').value;
+      const capacidad = document.getElementById('inp-capacidad').value;
+
+      const condicion = {
+        operativo: document.getElementById('cond-operativo').value,
+        percutado: document.getElementById('cond-percutado').value,
+        mantenimiento: document.getElementById('cond-mantenimiento').value,
+        pintura: document.getElementById('cond-pintura').value,
+        valvulas: document.getElementById('cond-valvulas').value,
+        leyenda: document.getElementById('cond-leyenda').value,
+        contenedor: document.getElementById('cond-contenedor').value,
+        manija: document.getElementById('cond-manija').value,
+        mangueras: document.getElementById('cond-mangueras').value,
+        ruedas: document.getElementById('cond-ruedas').value
+      };
+
+      const d = document.getElementById('hidro-dia').value.trim();
+      const m = document.getElementById('hidro-mes').value.trim();
+      const a = document.getElementById('hidro-anio').value.trim();
+      const hidroDMA = { dia: d, mes: m, anio: a };
+      const fechaHidroTexto = (d || m || a)
+        ? `${d ? String(d).padStart(2,'0') : '--'}/${m ? String(m).padStart(2,'0') : '--'}/${a || '----'}`
+        : '';
+
+      const obs = document.getElementById('inp-obs').value.trim();
+      const logs = Array.isArray(existingItem?.modificaciones) ? [...existingItem.modificaciones] : [];
+
+      if (existingItem) {
+        const cambios = [];
+        if (existingItem.num !== num) cambios.push(`N° ${existingItem.num} → ${num}`);
+        if (existingItem.serial !== serial) cambios.push(`Serial ${existingItem.serial} → ${serial}`);
+        if (existingItem.ubicacion !== ubicacion) cambios.push(`Ubicación → ${ubicacion}`);
+        if (existingItem.agente !== agente) cambios.push(`Agente → ${agente}`);
+        if (existingItem.capacidad !== capacidad) cambios.push(`Capacidad → ${capacidad}`);
+        if ((existingItem.condicion?.operativo || 'Si') !== condicion.operativo) cambios.push(`Operativo: ${condicion.operativo}`);
+        if ((existingItem.condicion?.mantenimiento || 'No') !== condicion.mantenimiento) cambios.push(`Req. Mant.: ${condicion.mantenimiento}`);
+        if ((existingItem.fechaHidroTexto || '') !== fechaHidroTexto) cambios.push(`Prueba hidro: ${fechaHidroTexto || 'sin fecha'}`);
+        if ((existingItem.obs || '') !== obs) cambios.push(`Observación actualizada`);
+        if (!!existingItem.foto !== !!currentPhotoDataUrl) cambios.push(currentPhotoDataUrl ? 'Foto agregada' : 'Foto eliminada');
+
+        logs.unshift({
+          fecha: ahoraTexto(),
+          descripcion: cambios.length ? cambios.join(', ') : 'Revisión / edición de registro'
+        });
+      }
+
+      return {
+        id: existingItem?.id || ('ext_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+        num, serial, ubicacion, detalleUbic, agente, capacidad,
+        condicion, hidroDMA, fechaHidroTexto, obs,
+        foto: currentPhotoDataUrl || '',
+        fechaRealizacion: existingItem?.fechaRealizacion || ahoraTexto(),
+        modificaciones: logs
+      };
+    }
+
+    function guardarExtintor(ev) {
+      ev.preventDefault();
+      const editId = document.getElementById('edit-id').value;
+      const chkIdx = parseInt(document.getElementById('edit-checklist-idx').value, 10);
+      const serialVal = document.getElementById('inp-serial').value.trim().toUpperCase();
+      const ubicacion = document.getElementById('inp-ubicacion').value;
+      const agente = document.getElementById('inp-agente').value;
+      const capacidad = document.getElementById('inp-capacidad').value;
+
+      if (!ubicacion || !agente || !capacidad) {
+        showToast('Completa Ubicación, Agente y Capacidad');
+        irASiguienteTrasGuardar = false;
+        return;
+      }
+
+      // Verificar serial único en registros activos
+      const duplicado = buscarSerialDuplicado(serialVal, editId);
+      if (duplicado) {
+        irASiguienteTrasGuardar = false;
+        mostrarModalSerialDuplicado(duplicado);
+        return;
+      }
+
+      if (document.getElementById('chk-fijar-datos').checked) {
+        pinnedData = { active: true, ubicacion, agente, capacidad };
+      }
+
+      if (chkIdx >= 0 && checklistItems[chkIdx]) {
+        const baseChk = checklistItems[chkIdx].data;
+        const updatedChk = construirObjetoFormulario(baseChk);
+        checklistItems[chkIdx] = {
+          ...checklistItems[chkIdx],
+          verificado: true,
+          data: updatedChk
+        };
+        saveAllData();
+        irASiguienteTrasGuardar = false;
+        showToast('Ítem editado y marcado como Listo');
+        navigateTo('checklist');
+        return;
+      }
+
+      const existingItem = editId ? extintores.find(x => x.id === editId) : null;
+      const registro = construirObjetoFormulario(existingItem);
+
+      if (editId) {
+        const idx = extintores.findIndex(x => x.id === editId);
+        if (idx !== -1) extintores[idx] = registro;
+        showToast('Registro actualizado con bitácora');
+      } else {
+        extintores.unshift(registro);
+        showToast('Extintor guardado');
+      }
+
+      saveAllData();
+
+      if (irASiguienteTrasGuardar) {
+        irASiguienteTrasGuardar = false;
+        limpiarFormulario();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigateTo('historial');
+      }
+    }
+
+    function eliminarExtintor(id) {
+      if (!confirm('¿Eliminar este registro?')) return;
+      extintores = extintores.filter(e => e.id !== id);
+      saveAllData();
+      renderHistorial();
+      renderConsulta();
+      showToast('Registro eliminado');
+    }
+
+    /* CONSULTA (SOLO SI HAY SERIAL O UBICACIÓN, INCLUYENDO "TODOS") */
+    function populateFilterSelects() {
+      fillSelect('flt-ubicacion', catalogos.ubicaciones, '-- Seleccionar Ubicación --', true);
+    }
+
+    function renderConsulta() {
+      const qSerial = document.getElementById('search-serial').value.trim().toUpperCase();
+      const fUbic = document.getElementById('flt-ubicacion').value;
+      const container = document.getElementById('consulta-results');
+
+      if (!qSerial && !fUbic) {
+        container.innerHTML = `<div class="card empty-state">Escribe un <strong>Serial</strong> o elige una <strong>Ubicación</strong> (o <strong>Todos</strong>) para consultar.</div>`;
+        return;
+      }
+
+      const list = extintores.filter(e => {
+        if (qSerial && !e.serial.toUpperCase().includes(qSerial)) return false;
+        if (fUbic && fUbic !== '__TODOS__' && e.ubicacion !== fUbic) return false;
+        return true;
+      });
+
+      container.innerHTML = renderDropdownList(list, 'cons', true);
+    }
+
+    function renderHistorial() {
+      document.getElementById('historial-list').innerHTML = renderDropdownList(extintores, 'hist', false);
+    }
+
+    function toggleRowDropdown(domId) {
+      const body = document.getElementById(domId);
+      if (body) body.classList.toggle('open');
+    }
+
+    function renderDropdownList(list, prefix, showModLog) {
+      if (!list.length) return `<div class="card empty-state">No se encontraron extintores.</div>`;
+      return list.map(e => {
+        const c = e.condicion || {};
+        const isOp = (c.operativo || 'Si') === 'Si';
+        const dropId = `drop_${prefix}_${e.id}`;
+        const mods = Array.isArray(e.modificaciones) ? e.modificaciones : [];
+
+        return `
+          <div class="list-row-card">
+            <div class="list-row-top">
+              <div class="list-row-main" onclick="toggleRowDropdown('${dropId}')">
+                <div class="list-row-title">N° ${escapeHTML(e.num || '-')} · Serial: ${escapeHTML(e.serial)} ▾</div>
+                <div class="list-row-sub">${escapeHTML(e.ubicacion)} | ${escapeHTML(e.agente)} (${escapeHTML(e.capacidad)})</div>
+              </div>
+              <div class="list-row-actions">
+                <span class="${isOp ? 'badge-op' : 'badge-noop'}">${isOp ? 'Operativo' : 'No Op.'}</span>
+                <button type="button" class="btn btn-outline btn-icon" title="Editar" onclick="editarExtintor('${e.id}')">✏️</button>
+                <button type="button" class="btn btn-outline btn-icon" style="color:var(--accent-danger);" title="Borrar" onclick="eliminarExtintor('${e.id}')">🗑️</button>
+              </div>
+            </div>
+
+            <div id="${dropId}" class="row-dropdown-body">
+              <div class="detail-grid">
+                <div>Fecha Registro: <strong>${escapeHTML(e.fechaRealizacion || '-')}</strong></div>
+                <div>Prueba Hidrostática: <strong>${escapeHTML(e.fechaHidroTexto || 'No indicada')}</strong></div>
+                <div>Operativo: <strong>${escapeHTML(c.operativo || 'Si')}</strong></div>
+                <div>Percutado: <strong>${escapeHTML(c.percutado || 'No')}</strong></div>
+                <div>Req. Mant.: <strong>${escapeHTML(c.mantenimiento || 'No')}</strong></div>
+                ${e.detalleUbic ? `<div>Detalle: <strong>${escapeHTML(e.detalleUbic)}</strong></div>` : ''}
+              </div>
+              <div class="cond-tags">
+                <span class="cond-chip">Pintura: ${escapeHTML(c.pintura || 'Bien')}</span>
+                <span class="cond-chip">Válvulas: ${escapeHTML(c.valvulas || 'Bien')}</span>
+                <span class="cond-chip">Leyenda: ${escapeHTML(c.leyenda || 'Bien')}</span>
+                <span class="cond-chip">Contenedor: ${escapeHTML(c.contenedor || 'Bien')}</span>
+                <span class="cond-chip">Manija: ${escapeHTML(c.manija || 'Bien')}</span>
+                <span class="cond-chip">Mangueras: ${escapeHTML(c.mangueras || 'Bien')}</span>
+                <span class="cond-chip">Ruedas: ${escapeHTML(c.ruedas || 'Bien')}</span>
+              </div>
+              ${e.obs ? `<div style="margin-bottom:5px; color:var(--text-muted);">Obs: <strong style="color:var(--text-main);">${escapeHTML(e.obs)}</strong></div>` : ''}
+
+              <div class="photo-trigger-bar">
+                <span style="color:var(--text-muted);">${e.foto ? 'Fotografía disponible' : 'Sin fotografía adjunta'}</span>
+                ${e.foto ? `
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="abrirVisorFotoFlotante('${e.id}')" title="Ver fotografía">
+                    📷 Ver foto
+                  </button>
+                ` : ''}
+              </div>
+
+              ${showModLog ? `
+                <div class="mod-log-box">
+                  <div class="mod-log-title">Historial de Modificaciones (${mods.length})</div>
+                  ${mods.length ? mods.map(m => `
+                    <div class="mod-log-item"><strong>${escapeHTML(m.fecha)}</strong> — ${escapeHTML(m.descripcion)}</div>
+                  `).join('') : `<div class="mod-log-item">Sin modificaciones registradas.</div>`}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /* REPORTE CON PESTAÑAS */
+    function switchReportTab(tab) {
+      currentReportTab = tab;
+      document.getElementById('rtab-general').classList.toggle('active', tab === 'general');
+      document.getElementById('rtab-agrupado').classList.toggle('active', tab === 'agrupado');
+      document.getElementById('report-group-selector').style.display = tab === 'agrupado' ? 'block' : 'none';
+      renderReporte();
+    }
+
+    function switchGroupBy(field) {
+      currentGroupBy = field;
+      ['ubicacion', 'agente', 'capacidad'].forEach(k => {
+        document.getElementById('gtab-' + k).classList.toggle('active', k === field);
+      });
+      renderReporte();
+    }
+
+    function renderReporte() {
+      const total = extintores.length;
+      const opCount = extintores.filter(e => (e.condicion?.operativo || 'Si') === 'Si').length;
+      const alertaCount = extintores.filter(e => e.condicion?.operativo === 'No' || e.condicion?.mantenimiento === 'Si').length;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-op').textContent = opCount;
+      document.getElementById('kpi-noop').textContent = alertaCount;
+
+      if (currentReportTab === 'general') {
+        let txt = `*REPORTE ACUMULADO REEXT*\nTotal: ${total} | Operativos: ${opCount} | No Op./Mant.: ${alertaCount}\n\n`;
+        extintores.forEach(e => {
+          const c = e.condicion || {};
+          txt += `• N° ${e.num || '-'} | Serial: ${e.serial} | ${e.ubicacion} | ${e.agente} (${e.capacidad}) | Op: ${c.operativo || 'Si'}`;
+          if (e.fechaHidroTexto) txt += ` | Hidro: ${e.fechaHidroTexto}`;
+          if (e.foto) txt += ` | [Foto]`;
+          txt += `\n`;
+        });
+        document.getElementById('report-preview-text').textContent = txt;
+        return;
+      }
+
+      const map = new Map();
+      extintores.forEach(e => {
+        const key = (currentGroupBy === 'ubicacion' ? e.ubicacion : currentGroupBy === 'agente' ? e.agente : e.capacidad) || 'Sin especificar';
+        if (!map.has(key)) map.set(key, { total: 0, op: 0, alerta: 0, items: [] });
+        const g = map.get(key);
+        g.total++;
+        if ((e.condicion?.operativo || 'Si') === 'Si') g.op++;
+        if (e.condicion?.operativo === 'No' || e.condicion?.mantenimiento === 'Si') g.alerta++;
+        g.items.push(`#${e.num || '-'} [${e.serial}]`);
+      });
+
+      const labelMap = { ubicacion: 'UBICACIÓN', agente: 'AGENTE EXTINTOR', capacidad: 'CAPACIDAD' };
+      let txt = `*RESUMEN POR ${labelMap[currentGroupBy]}*\nTotal general: ${total}\n====================================\n\n`;
+      for (const [grp, g] of map.entries()) {
+        txt += `▪ ${grp}: ${g.total} und. (Op: ${g.op} | Alerta: ${g.alerta})\n  ${g.items.join(', ')}\n\n`;
+      }
+      document.getElementById('report-preview-text').textContent = txt.trim();
+    }
+
+    function copiarReporte() {
+      navigator.clipboard.writeText(document.getElementById('report-preview-text').textContent)
+        .then(() => showToast('Reporte copiado'));
+    }
+
+    function compartirWhatsApp() {
+      window.open(`https://wa.me/?text=${encodeURIComponent(document.getElementById('report-preview-text').textContent)}`, '_blank');
+    }
+
+    /* MÓDULO CHECK LIST */
+    function cargarArchivoCheckList(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const raw = e.target.result;
+        let parsedList = [];
+
+        try {
+          if (file.name.toLowerCase().endsWith('.json')) {
+            const json = JSON.parse(raw);
+            const arr = Array.isArray(json) ? json : (Array.isArray(json.extintores) ? json.extintores : []);
+            parsedList = arr.map((item, i) => normalizarItemCheckList(item, i));
+          } else {
+            parsedList = parsearCSVCheckList(raw);
+          }
+        } catch {
+          showToast('Error al leer el archivo');
+          return;
+        }
+
+        if (!parsedList.length) {
+          showToast('No se encontraron registros en el archivo');
+          return;
+        }
+
+        checklistItems = parsedList;
+        saveAllData();
+        renderCheckList();
+        showToast(`Cargados ${parsedList.length} ítems al Check List`);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function normalizarItemCheckList(raw, index) {
+      const c = raw.condicion || {};
+      return {
+        verificado: false,
+        data: {
+          id: 'chk_' + Date.now() + '_' + index,
+          num: String(raw.num || raw.Num || raw.numero || (index + 1)).padStart(3, '0'),
+          serial: String(raw.serial || raw.Serial || `CHK-${index + 1}`).toUpperCase(),
+          ubicacion: raw.ubicacion || raw.Ubicacion || catalogos.ubicaciones[0] || 'General',
+          detalleUbic: raw.detalleUbic || raw.DetalleUbic || '',
+          agente: raw.agente || raw.Agente || catalogos.agentes[0] || 'PQS',
+          capacidad: raw.capacidad || raw.Capacidad || catalogos.capacidades[0] || '20 lbs',
+          condicion: {
+            operativo: c.operativo || raw.Operativo || 'Si',
+            percutado: c.percutado || raw.Percutado || 'No',
+            mantenimiento: c.mantenimiento || raw.Mantenimiento || 'No',
+            pintura: c.pintura || raw.Pintura || 'Bien',
+            valvulas: c.valvulas || raw.Valvulas || 'Bien',
+            leyenda: c.leyenda || raw.Leyenda || 'Bien',
+            contenedor: c.contenedor || raw.Contenedor || 'Bien',
+            manija: c.manija || raw.Manija || 'Bien',
+            mangueras: c.mangueras || raw.Mangueras || 'Bien',
+            ruedas: c.ruedas || raw.Ruedas || 'Bien'
+          },
+          hidroDMA: raw.hidroDMA || { dia: '', mes: '', anio: '' },
+          fechaHidroTexto: raw.fechaHidroTexto || raw.PruebaHidro || '',
+          obs: raw.obs || raw.Observaciones || '',
+          foto: raw.foto || '',
+          fechaRealizacion: '',
+          modificaciones: []
+        }
+      };
+    }
+
+    function parsearCSVCheckList(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim());
+      if (lines.length < 2) return [];
+      const sep = lines[0].includes(';') ? ';' : ',';
+      const splitLine = (line) => {
+        const res = [];
+        let cur = '', inQ = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (ch === '"') { inQ = !inQ; }
+          else if (ch === sep && !inQ) { res.push(cur.trim()); cur = ''; }
+          else cur += ch;
+        }
+        res.push(cur.trim());
+        return res;
+      };
+
+      const headers = splitLine(lines[0]).map(h => h.replace(/^"|"$/g, '').toLowerCase());
+      const out = [];
+      for (let i = 1; i < lines.length; i++) {
+        const cols = splitLine(lines[i]).map(v => v.replace(/^"|"$/g, ''));
+        const obj = {};
+        headers.forEach((h, idx) => { obj[h] = cols[idx] || ''; });
+        out.push(normalizarItemCheckList({
+          num: obj.num || obj.numero,
+          serial: obj.serial,
+          ubicacion: obj.ubicacion,
+          detalleUbic: obj.detalleubic || obj.detalle,
+          agente: obj.agente,
+          capacidad: obj.capacidad,
+          operativo: obj.operativo || 'Si',
+          percutado: obj.percutado || 'No',
+          mantenimiento: obj.mantenimiento || 'No',
+          pintura: obj.pintura || 'Bien',
+          valvulas: obj.valvulas || 'Bien',
+          leyenda: obj.leyenda || 'Bien',
+          contenedor: obj.contenedor || 'Bien',
+          manija: obj.manija || 'Bien',
+          mangueras: obj.mangueras || 'Bien',
+          ruedas: obj.ruedas || 'Bien',
+          fechaHidroTexto: obj.pruebahidro || obj.hidro || '',
+          obs: obj.observaciones || obj.obs || ''
+        }, i - 1));
+      }
+      return out;
+    }
+
+    function renderCheckList() {
+      const total = checklistItems.length;
+      const done = checklistItems.filter(x => x.verificado).length;
+      document.getElementById('chk-summary-label').textContent = `Verificados: ${done} de ${total}`;
+      document.getElementById('badge-chk-done').textContent = `${done}/${total}`;
+
+      const cont = document.getElementById('checklist-items-container');
+      if (!total) {
+        cont.innerHTML = `<div class="empty-state">No hay archivos cargados en el Check List.</div>`;
+        return;
+      }
+
+      cont.innerHTML = checklistItems.map((entry, idx) => {
+        const d = entry.data;
+        return `
+          <div class="chk-row ${entry.verificado ? 'done' : ''}">
+            <div class="chk-info">
+              <div class="chk-title">N° ${escapeHTML(d.num)} · Serial: ${escapeHTML(d.serial)}</div>
+              <div class="chk-sub">${escapeHTML(d.ubicacion)} | ${escapeHTML(d.agente)} (${escapeHTML(d.capacidad)})</div>
+            </div>
+            <div class="chk-btns">
+              <button type="button" class="btn ${entry.verificado ? 'btn-success' : 'btn-outline'} btn-sm" onclick="toggleCheckListListo(${idx})">
+                ${entry.verificado ? '✓ Listo' : 'Listo'}
+              </button>
+              <button type="button" class="btn btn-warning btn-sm" onclick="editarCheckListItem(${idx})">Editar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleCheckListListo(idx) {
+      if (!checklistItems[idx]) return;
+      checklistItems[idx].verificado = !checklistItems[idx].verificado;
+      saveAllData();
+      renderCheckList();
+    }
+
+    function editarCheckListItem(idx) {
+      if (!checklistItems[idx]) return;
+      cargarDatosEnFormulario(checklistItems[idx].data, true, idx);
+    }
+
+    function cargarVerificadosComoNuevos() {
+      const total = checklistItems.length;
+      if (!total) {
+        showToast('El Check List está vacío');
+        return;
+      }
+      const verificados = checklistItems.filter(x => x.verificado);
+      const msg = `Se cargarán ${verificados.length} de ${total} extintores verificados como nuevos registros.\n\n¿Deseas continuar?`;
+      if (!confirm(msg)) return;
+
+      for (const entry of verificados) {
+        const dup = buscarSerialDuplicado(entry.data.serial);
+        if (dup) {
+          mostrarModalSerialDuplicado(dup);
+          return;
+        }
+      }
+
+      const serialesVistos = new Set();
+      for (const entry of verificados) {
+        const s = String(entry.data.serial || '').trim().toUpperCase();
+        if (serialesVistos.has(s)) {
+          alert(`Hay dos ítems verificados en el Check List con el mismo serial (${s}). Edita uno antes de cargar.`);
+          return;
+        }
+        serialesVistos.add(s);
+      }
+
+      const fechaActual = ahoraTexto();
+      verificados.forEach((entry, i) => {
+        const nuevo = {
+          ...entry.data,
+          serial: String(entry.data.serial || '').trim().toUpperCase(),
+          id: 'ext_' + Date.now() + '_' + i + '_' + Math.random().toString(36).slice(2, 5),
+          fechaRealizacion: fechaActual,
+          modificaciones: [{ fecha: fechaActual, descripcion: 'Cargado desde Check List como nuevo registro' }]
+        };
+        extintores.unshift(nuevo);
+      });
+
+      checklistItems = checklistItems.filter(x => !x.verificado);
+      saveAllData();
+      renderCheckList();
+      showToast(`${verificados.length} extintores cargados a registros`);
+    }
+
+    function limpiarCheckList() {
+      if (!checklistItems.length) return;
+      if (!confirm('¿Vaciar la lista del Check List?')) return;
+      checklistItems = [];
+      saveAllData();
+      renderCheckList();
+    }
+
+    /* CATÁLOGOS */
+    function switchCatalogTab(tab) {
+      currentCatalogTab = tab;
+      ['ubicaciones', 'agentes', 'capacidades'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+      });
+      document.getElementById('cat-edit-index').value = '-1';
+      document.getElementById('cat-input-valor').value = '';
+      document.getElementById('cat-btn-save').textContent = 'Agregar';
+      renderCatalogos();
+    }
+
+    function renderCatalogos() {
+      const list = catalogos[currentCatalogTab] || [];
+      document.getElementById('catalog-list').innerHTML = list.length ? list.map((item, idx) => `
+        <div class="catalog-item">
+          <span>${escapeHTML(item)}</span>
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-outline btn-icon" onclick="editarItemCatalogo(${idx})">✏️</button>
+            <button class="btn btn-outline btn-icon" style="color:var(--accent-danger);" onclick="eliminarItemCatalogo(${idx})">🗑️</button>
+          </div>
+        </div>
+      `).join('') : `<div class="empty-state">Sin elementos.</div>`;
+    }
+
+    function guardarItemCatalogo(ev) {
+      ev.preventDefault();
+      const val = document.getElementById('cat-input-valor').value.trim();
+      const idx = parseInt(document.getElementById('cat-edit-index').value, 10);
+      if (!val) return;
+      if (idx >= 0) { catalogos[currentCatalogTab][idx] = val; showToast('Modificado'); }
+      else { catalogos[currentCatalogTab].push(val); showToast('Agregado'); }
+      document.getElementById('cat-edit-index').value = '-1';
+      document.getElementById('cat-input-valor').value = '';
+      document.getElementById('cat-btn-save').textContent = 'Agregar';
+      saveAllData();
+      renderCatalogos();
+    }
+
+    function editarItemCatalogo(idx) {
+      document.getElementById('cat-edit-index').value = idx;
+      document.getElementById('cat-input-valor').value = catalogos[currentCatalogTab][idx];
+      document.getElementById('cat-btn-save').textContent = 'Guardar';
+    }
+
+    function eliminarItemCatalogo(idx) {
+      if (!confirm('¿Eliminar este elemento?')) return;
+      catalogos[currentCatalogTab].splice(idx, 1);
+      saveAllData();
+      renderCatalogos();
+    }
+
+    /* CONFIGURACIÓN, GOOGLE DRIVE Y RESPALDO EDITABLE */
+    function loadConfigInputs() {
+      if (!configPrefs.baseName) configPrefs.baseName = getDefaultMonthYear();
+      document.getElementById('backup-base-name').value = configPrefs.baseName;
+      document.getElementById('backup-person-name').value = configPrefs.personName || '';
+      document.getElementById('backup-company-name').value = configPrefs.companyName || 'S.L García | Seguridad Laboral';
+      document.getElementById('apps-script-url').value = configPrefs.execUrl || APPS_SCRIPT_EXEC_URL;
+    }
+
+    async function enviarRespaldoDriveYCorreo(extintoresList, responsable = '', empresa = 'S.L García | Seguridad Laboral') {
+      const targetUrl = (document.getElementById('apps-script-url')?.value || configPrefs.execUrl || APPS_SCRIPT_EXEC_URL).trim();
+
+      if (!targetUrl || targetUrl.includes('TU_DEPLOYMENT_ID')) {
+        throw new Error('Pega primero tu URL /exec de Google Apps Script en el campo correspondiente.');
+      }
+
+      const now = new Date();
+      const payload = {
+        empresa: empresa || 'S.L García | Seguridad Laboral',
+        responsable: responsable || 'Sin especificar',
+        anio: now.getFullYear(),
+        mesIndex: now.getMonth(),
+        sendEmail: true,
+        extintores: (extintoresList || []).map((ext) => ({
+          num: ext.num || '',
+          serial: ext.serial || '',
+          ubicacion: ext.ubicacion || '',
+          detalleUbic: ext.detalleUbic || '',
+          agente: ext.agente || '',
+          capacidad: ext.capacidad || '',
+          condicion: ext.condicion || {},
+          fechaHidroTexto: ext.fechaHidroTexto || '',
+          fechaRealizacion: ext.fechaRealizacion || '',
+          obs: ext.obs || '',
+          fotoBase64: ext.foto || ''
+        }))
+      };
+
+      await fetch(targetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      return {
+        enviado: true,
+        total: payload.extintores.length
+      };
+    }
+
+    async function sincronizarConDrive() {
+      if (!extintores.length) {
+        showToast('No hay registros de extintores para enviar');
+        return;
+      }
+
+      const btn = document.getElementById('btn-sync-drive');
+      const responsable = document.getElementById('backup-person-name')?.value.trim() || '';
+      const empresa = document.getElementById('backup-company-name')?.value.trim() || 'S.L García | Seguridad Laboral';
+
+      btn.disabled = true;
+      btn.textContent = '⏳ Enviando a Drive y Correo...';
+
+      try {
+        const res = await enviarRespaldoDriveYCorreo(extintores, responsable, empresa);
+        showToast(`✅ Enviados ${res.total} extintores. Verifica Drive y tu correo.`);
+      } catch (err) {
+        showToast(err.message || 'Error al enviar a Google Drive');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '☁️ Enviar a Google Drive y Correo';
+      }
+    }
+
+    function buildExportFileName(ext) {
+      const base = (document.getElementById('backup-base-name')?.value || configPrefs.baseName || getDefaultMonthYear())
+        .trim().replace(/[\\/:*?"<>|]+/g, '_');
+      const person = (document.getElementById('backup-person-name')?.value || configPrefs.personName || '')
+        .trim().replace(/[\\/:*?"<>|]+/g, '_');
+      return person ? `${base}_${person}.${ext}` : `${base}.${ext}`;
+    }
+
+    function descargarRespaldoJSON() {
+      const person = (document.getElementById('backup-person-name')?.value || '').trim();
+      const payload = {
+        app: 'REEXT',
+        fechaGuardado: new Date().toISOString(),
+        nombreInventario: document.getElementById('backup-base-name')?.value || getDefaultMonthYear(),
+        responsable: person,
+        empresa: document.getElementById('backup-company-name')?.value || '',
+        extintores,
+        catalogos,
+        pinnedData,
+        checklistItems
+      };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+      a.download = buildExportFileName('json');
+      a.click();
+      showToast('Respaldo JSON descargado');
+    }
+
+    function descargarCSV() {
+      if (!extintores.length) { showToast('No hay registros'); return; }
+      const headers = ['Num','Serial','Ubicacion','DetalleUbic','Agente','Capacidad','Operativo','Percutado','Mantenimiento','Pintura','Valvulas','Leyenda','Contenedor','Manija','Mangueras','Ruedas','PruebaHidro','FechaRegistro','FotoGuardada','Observaciones'];
+      const rows = extintores.map(e => {
+        const c = e.condicion || {};
+        return [
+          e.num, e.serial, e.ubicacion, e.detalleUbic, e.agente, e.capacidad,
+          c.operativo, c.percutado, c.mantenimiento, c.pintura, c.valvulas,
+          c.leyenda, c.contenedor, c.manija, c.mangueras, c.ruedas,
+          e.fechaHidroTexto, e.fechaRealizacion, e.foto ? 'SI' : 'NO', e.obs
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(',');
+      });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + [headers.join(','), ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = buildExportFileName('csv');
+      a.click();
+      showToast('CSV descargado');
+    }
+
+    function cargarRespaldoJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          if (Array.isArray(data.extintores)) {
+            const unicos = [];
+            const vistos = new Set();
+            for (const item of data.extintores) {
+              const s = String(item.serial || '').trim().toUpperCase();
+              if (s && !vistos.has(s)) {
+                vistos.add(s);
+                unicos.push({ ...item, serial: s });
+              }
+            }
+            extintores = unicos;
+          }
+          if (data.catalogos) catalogos = data.catalogos;
+          if (data.pinnedData) pinnedData = data.pinnedData;
+          if (Array.isArray(data.checklistItems)) checklistItems = data.checklistItems;
+          if (data.nombreInventario) configPrefs.baseName = data.nombreInventario;
+          if (typeof data.responsable === 'string') configPrefs.personName = data.responsable;
+          if (typeof data.empresa === 'string') configPrefs.companyName = data.empresa;
+          saveAllData();
+          showToast('Respaldo cargado sin seriales duplicados');
+          navigateTo('menu');
+        } catch {
+          alert('Archivo no válido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function updateCounters() {
+      document.getElementById('badge-total-ext').textContent = extintores.length;
+      const totalChk = checklistItems.length;
+      const doneChk = checklistItems.filter(x => x.verificado).length;
+      const badgeChk = document.getElementById('badge-chk-done');
+      if (badgeChk) badgeChk.textContent = `${doneChk}/${totalChk}`;
+    }
+
+    function escapeHTML(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    window.addEventListener('beforeunload', () => {
+      cerrarCamaraDirecta();
+      saveAllData();
+    });
+
+    (function init() {
+      initAppIcon();
+      setTheme(localStorage.getItem(STORAGE_KEY_THEME) || 'moderno');
+      if (!configPrefs.baseName) configPrefs.baseName = getDefaultMonthYear();
+      updateCounters();
+    })();
+  </script>
+</body>
+</html>
